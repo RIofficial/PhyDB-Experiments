@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+python=${PHYDB_STUDY_PYTHON:-python3}
+root=$(cd "$(dirname "$0")" && pwd)
+exec "$python" -u -c '
+import runpy
+import sys
+from pathlib import Path
+
+directory, *args = sys.argv[1:]
+if args[0] == "-u":
+    args = args[1:]
+script, *args = args
+sys.path.insert(0, directory)
+from array_adapter import install
+install()
+sys.path[0] = str(Path(script).resolve().parent)
+sys.argv = [script, *args]
+runpy.run_path(script, run_name="__main__")
+' "$root" "$@"

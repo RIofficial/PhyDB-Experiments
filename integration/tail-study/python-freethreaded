@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+exe="${PHYDB_STUDY_PYTHON:?provide a free-threaded CPython executable}"
+export LD_LIBRARY_PATH="${PHYDB_STUDY_LIBPQ_DIR:?provide the PostgreSQL client library directory}"
+export PSYCOPG_IMPL=python OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+exec "$exe" -u -c '
+from pathlib import Path
+import runpy
+import sys
+import sysconfig
+
+args=sys.argv[1:]
+if args[0]=="-u":
+    args=args[1:]
+script,*args=args
+sys.argv=[script,*args]
+sys.path[0]=str(Path(script).resolve().parent)
+assert sysconfig.get_config_var("Py_GIL_DISABLED")==1 and not sys._is_gil_enabled()
+print("Free-threaded Python",sys.version,flush=True)
+runpy.run_path(script,run_name="__main__")
+assert not sys._is_gil_enabled(), "an imported package re-enabled the GIL"
+print("GIL stayed disabled",flush=True)
+' "$@"
