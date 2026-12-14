@@ -23,7 +23,7 @@ def export(repo, ref, paths, dst, strip=""):
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open("xb") as out:
                 out.write(z.read(entry))
-            if target.suffix == ".sh":
+            if target.suffix == ".sh" or target.name in {"python-array-adapter", "python-freethreaded"}:
                 target.chmod(0o755)
 
 

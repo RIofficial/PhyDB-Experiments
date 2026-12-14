@@ -19,3 +19,6 @@ work/
 *.zip
 *.exe
 wsl-user
+integration-logs/
+*.strace
+*-password
