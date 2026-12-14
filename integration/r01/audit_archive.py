@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline audit of Codex's archived certificates, not a new PostgreSQL run."""
+"""Verify archived certificates offline against their recorded commitments."""
 import argparse
 import gzip
 import hashlib

@@ -1,8 +1,8 @@
 > Historical procedure. Start with the repository README for the split source layout, environment variables and input requirements.
 
-# Independent database baselines on E:
+# Independent database baselines
 
-The deployment uses the existing Ubuntu 22.04 WSL distribution `PhyDB-Bench` as user `phydbdev`. Its virtual disk is under `E:\Codex\workspace\phydb-bench-wsl`. The project checkout used in the scripts is `E:\Codex\workspace\phydb-tail`. Copy the shell entry points here to `E:\PhyDB-External-Baselines` to keep the recorded paths. Runtime files remain in `~/phydb-external-runtime` on ext4, while result files are in `$PHYDB_RESULTS`.
+Run the baseline services under a dedicated, unprivileged Linux account. The openGauss scripts use the database role `phydbdev`. Keep runtime files in `~/phydb-external-runtime` on a Linux filesystem. Set `PHYDB_TREE` to the prepared source directory and `PHYDB_RESULTS` to a fresh writable results directory.
 
 ## Install and start
 
@@ -38,4 +38,4 @@ PYTHONPATH=postgresql ~/stage85/bench-venv-verified/bin/python \
 
 On clean isolated instances, create the results directory and run `run-immudb.sh` and `run-opengauss.sh` serially. Keep the existing benchmark databases and output directory when setting up a new collection. The immudb client expects an empty database. The openGauss runner creates a new `phydb_external` blockchain schema. Each runner records individual requests and exports the losslessly decoded readback. Use `verify.sh` for the common certificate and root audit. Check that SHA-256 agrees across the readback from both database servers and the original `fixture/versions.jsonl`.
 
-The clients run the same serialized evidence through each database's native local interfaces. Native proofs and ledger consistency checks are reported separately from the common physical certificate verification. Deployment logs and the Chinese results summary are under `E:\PhyDB-External-Baselines`.
+The clients run the same serialized evidence through each database's native local interfaces. Native proofs and ledger consistency checks are reported separately from the common physical certificate verification.

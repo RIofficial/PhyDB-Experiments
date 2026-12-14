@@ -4,16 +4,16 @@
 
 This study extends the deployment described in README.md. It preserves the source and installed binaries of PhyDB 1.15. Only benchmark clients, comparator schemas, and orchestration are added.
 
-## Run on the E: benchmark environment
+## Run the database comparison
 
-Use the existing PhyDB-Bench WSL distribution as phydbdev. The official immudb v1.9.7 source and the deployed openGauss 6.0.1 instance must be present. Start both using the existing start.sh entry point, then execute these commands serially from the repository root. Choose new lower-case tags for a new collection so every created database and output path is unique.
+Use the dedicated Linux benchmark account. The official immudb v1.9.7 source and the deployed openGauss 6.0.1 instance must be present. Start both using the existing start.sh entry point, then execute these commands serially from the repository root. Choose new lower-case tags for a new collection so every created database and output path is unique.
 
 ~~~bash
 bash integration/independent-baselines/final-build.sh
 bash integration/independent-baselines/final-run.sh finalb
 bash integration/independent-baselines/final-sweep.sh fbsweep
 PYTHONPATH=postgresql:integration/benchmark:integration/performance \
-    ~/stage85/bench-venv-verified/bin/python integration/independent-baselines/immu_postflight.py \
+    "$GATE5_PYTHON" integration/independent-baselines/immu_postflight.py \
     $PHYDB_RESULTS/final-finalb ~/phydb-external-runtime
 python3 integration/independent-baselines/summarize_final.py \
     $PHYDB_RESULTS/final-finalb \

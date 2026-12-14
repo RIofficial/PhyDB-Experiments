@@ -11,12 +11,12 @@ sudo apt-get install --no-install-recommends build-essential cmake clang bison f
   pkg-config libreadline-dev zlib1g-dev libicu-dev libsqlite3-dev libssl-dev \
   python3-numpy python3-cryptography perl libipc-run-perl locales
 
-repo=/path/to/PhyDB-1.0
+repo="${PHYDB_TREE:?prepare the source tree first}"
 workspace=$HOME/stage85
 downloads=$HOME/Downloads
 mkdir -p "$workspace/src"
 tar -xzf "$downloads/postgresql-18.7.tar.gz" -C "$workspace/src"
-python3 -m zipfile -e "$downloads/PhyDB_1.0_Stage85_Codex_Release.zip" "$workspace/src"
+ln -s "$repo" "$workspace/src/PhyDB-1.0"
 bash "$repo/integration/gate0-postgresql.sh" "$workspace"
 bash "$repo/integration/gate0-phydb.sh" "$workspace"
 bash "$repo/integration/gate1.sh" "$workspace"
@@ -27,7 +27,7 @@ bash "$repo/integration/setup-gate5.sh" "$workspace"
 bash "$repo/integration/gate5.sh" "$workspace"
 ```
 
-PostgreSQL 源码包 SHA-256 为 `19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7`。PhyDB ZIP 的 SHA-256 为 `0daadea659546264c24d992ad23ca6051772683b065727b173c396db55581815`。冻结包内的 `SHA256SUMS` 单独校验解出的 68 份文件。固定 `format83.json` 的 SHA-256 为 `37b3f01f475ed0636333a1ac498adb37f847172a96ba0a959158bbeff6c77e22`。
+PostgreSQL 源码包 SHA-256 为 `19c2dc7d8520e10532d082b43c36c4d2dcc6cd9e40506c6f598e7338f84bbde7`。准备脚本使用 `ENGINE_COMMIT` 固定源代码版本，并按 `SHA256SUMS` 校验引擎文件。固定 `format83.json` 的 SHA-256 为 `37b3f01f475ed0636333a1ac498adb37f847172a96ba0a959158bbeff6c77e22`。
 
 Gate 0 使用 GCC 11.4.0 构建 PostgreSQL 和 PhyDB Release，使用 Clang 14.0.0 构建 ASan/UBSan 版 PhyDB。Ubuntu 的 Clang 14 需要为链接 C ABI smoke 程序加入 C++ sanitizer runtime 和 `libstdc++`。脚本通过链接参数补齐这两个依赖，发布包源码保持原样。构建命令和依赖版本见日志。
 
@@ -205,9 +205,9 @@ bash integration/pressure.sh "$workspace" integration-logs/real-phy/measurements
 
 ## 外部数据、基线与消融
 
-`external-comparison.sh` 在隔离的 PostgreSQL 18.7 集群运行三个实验。`r07` 读取 R08 交接包中 R07 的原始查询，验证 SQL 证书与原归档逐字节一致，并加上稠密路径 DP、独立流证明和直接整数 CP-SAT 基线。`spectrum` 使用 SensorLab 的 868 MHz 公开实测记录，做相邻频率跳变上限和切换代价的四组配对消融。`storage` 用同一份谱数据比较 raw 与 zlib，四对新数据库运行相同发布历史并核对根、证据及独立最优值。[SensorLab 采集数据](https://log-a-tec.eu/datasets.html)
+`external-comparison.sh` 在隔离的 PostgreSQL 18.7 集群运行三个实验。`r07` 读取 R08 归档包中 R07 的原始查询，验证 SQL 证书与原归档逐字节一致，并加上稠密路径 DP、独立流证明和直接整数 CP-SAT 基线。`spectrum` 使用 SensorLab 的 868 MHz 公开实测记录，做相邻频率跳变上限和切换代价的四组配对消融。`storage` 用同一份谱数据比较 raw 与 zlib，四对新数据库运行相同发布历史并核对根、证据及独立最优值。[SensorLab 采集数据](https://log-a-tec.eu/datasets.html)
 
-从仓库根目录用 Gate 5 解释器运行。将 `r08_zip` 设为 R08 交接 ZIP 的路径。
+从仓库根目录用 Gate 5 解释器运行。将 `r08_zip` 设为 R08 归档 ZIP 的路径。
 
 ```bash
 study=integration-logs/external-comparison
@@ -236,7 +236,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=postgresql:integration/benchmark \
   > "$study/verified-summary.json"
 ```
 
-脚本核验交接包查询文件与公开数据前 1 MiB 的精确 SHA-256，并保存逐查询输入、证明、计时与数据库报告。研究汇总位于本地 `integration-logs/external-comparison/RESULTS.md`。公开采集文件及实验输出均保存在 Git 跟踪范围之外。
+脚本核验归档包查询文件与公开数据前 1 MiB 的精确 SHA-256，并保存逐查询输入、证明、计时与数据库报告。研究汇总位于本地 `integration-logs/external-comparison/RESULTS.md`。公开采集文件及实验输出均保存在 Git 跟踪范围之外。
 
 ## 待验证范围
 
